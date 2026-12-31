@@ -54,21 +54,46 @@
         }
 
         <div class="gl-settings-body">
-            <!-- Workspace Theme Card (Default White/Light Only) -->
+            <!-- Workspace Theme Card -->
             <section class="gl-card">
                 <h2 class="gl-card-title">Workspace Theme</h2>
 
-                <div class="gl-theme-grid">
-                    <div class="gl-theme-card active" role="radio" aria-checked="true" tabindex="0">
-                        <div class="gl-theme-preview" aria-hidden="true">
-                            <span class="gl-preview-accent"></span>
-                            <span class="gl-preview-line"></span>
+                <div class="gl-theme-grid" role="radiogroup" aria-label="Workspace theme">
+                    <button type="button"
+                            class="gl-theme-card @(_selectedTheme == "Light" ? "active" : "")"
+                            role="radio"
+                            aria-checked="@(_selectedTheme == "Light")"
+                            @onclick='() => SelectTheme("Light")'>
+                        <div class="gl-theme-preview gl-preview-light" aria-hidden="true">
+                            <span class="gl-preview-accent gl-accent-light"></span>
+                            <span class="gl-preview-line gl-line-light"></span>
                         </div>
                         <div class="gl-theme-footer">
-                            <span class="gl-theme-name">Light Theme</span>
-                            <span class="gl-badge-active">Active</span>
+                            <span class="gl-theme-name">Light Theme (Default)</span>
+                            @if (_selectedTheme == "Light")
+                            {
+                                <span class="gl-badge-active">Active</span>
+                            }
                         </div>
-                    </div>
+                    </button>
+
+                    <button type="button"
+                            class="gl-theme-card @(_selectedTheme == "Dark" ? "active" : "")"
+                            role="radio"
+                            aria-checked="@(_selectedTheme == "Dark")"
+                            @onclick='() => SelectTheme("Dark")'>
+                        <div class="gl-theme-preview gl-preview-dark" aria-hidden="true">
+                            <span class="gl-preview-accent gl-accent-dark"></span>
+                            <span class="gl-preview-line gl-line-dark"></span>
+                        </div>
+                        <div class="gl-theme-footer">
+                            <span class="gl-theme-name">Dark Theme</span>
+                            @if (_selectedTheme == "Dark")
+                            {
+                                <span class="gl-badge-active">Active</span>
+                            }
+                        </div>
+                    </button>
                 </div>
             </section>
 
@@ -110,6 +135,7 @@
     }
 
     private SettingsTab _activeTab = SettingsTab.Themes;
+    private string _selectedTheme = "Light";
     private int _rowsPerPage = 25;
     private string _rowDensity = "Balanced";
     private bool _isSaving;
@@ -127,7 +153,7 @@
     {
         SettingsTab.Grading => "Configure letter grade thresholds, GPA mapping, and pass criteria",
         SettingsTab.Security => "Manage educator credentials, quick PIN, and offline SQLite backups",
-        _ => "Default white workspace theme and table display density"
+        _ => "Switch between Light and Dark themes and adjust workspace density"
     };
 
     protected override async Task OnInitializedAsync()
@@ -135,6 +161,7 @@
         try
         {
             var prefs = await PreferenceService.GetPreferencesAsync();
+            _selectedTheme = prefs.Theme;
             _rowsPerPage = prefs.RowsPerPage;
             _rowDensity = prefs.RowDensity;
         }
@@ -142,6 +169,12 @@
         {
             // Keep default values if preferences cannot be read yet.
         }
+    }
+
+    private void SelectTheme(string theme)
+    {
+        _selectedTheme = theme;
+        PreferenceService.ApplyTheme(theme);
     }
 
     private async Task SavePreferencesAsync()
@@ -153,11 +186,11 @@
         {
             await PreferenceService.SavePreferencesAsync(new AppPreference
             {
-                Theme = "Light",
+                Theme = _selectedTheme,
                 RowsPerPage = _rowsPerPage,
                 RowDensity = _rowDensity
             });
-            _statusMessage = "Preferences saved to local SQLite.";
+            _statusMessage = $"Preferences saved ({_selectedTheme} Theme).";
         }
         catch (Exception ex)
         {
