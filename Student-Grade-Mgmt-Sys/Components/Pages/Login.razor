@@ -1,0 +1,304 @@
+@page "/login"
+@layout Layout.AuthLayout
+@using Student_Grade_Mgmt_Sys.Services
+@inject AuthService AuthService
+@inject NavigationManager Nav
+
+<div class="gl-auth-shell">
+    <!-- Top Bar -->
+    <header class="gl-topbar">
+        <div class="gl-brand">
+            <div class="gl-brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10L12 5 2 10l10 5 10-5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+            </div>
+            <div>
+                <div class="gl-brand-name">GradeLedger</div>
+                <div class="gl-brand-sub">Student Grade Management System</div>
+            </div>
+        </div>
+
+        <div class="gl-db-pill">
+            <span class="gl-db-dot"></span>
+            <span>sgms_local.db3 · Offline SQLite</span>
+        </div>
+    </header>
+
+    <!-- Centered Auth Card -->
+    <main class="gl-auth-main">
+        <section class="gl-auth-card">
+            <div class="gl-card-meta">
+                <span class="gl-badge-auth">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    Single-Gate Local Auth
+                </span>
+                <span class="gl-version">v1.0 Desktop</span>
+            </div>
+
+            @if (_mode == AuthMode.Recovery)
+            {
+                <h1 class="gl-card-title">Offline Recovery Reset</h1>
+                <p class="gl-card-desc">
+                    Verify your local recovery question to reset both your workspace password and quick PIN.
+                </p>
+
+                @if (!string.IsNullOrEmpty(_statusMessage))
+                {
+                    <div class="gl-alert @(_isError ? "gl-alert-error" : "gl-alert-success")">
+                        @_statusMessage
+                    </div>
+                }
+
+                <div class="gl-field">
+                    <label class="gl-label">@_recoveryQuestion</label>
+                    <input class="gl-input" @bind="_recoveryAnswer" placeholder="Enter recovery answer" />
+                </div>
+
+                <div class="gl-field">
+                    <label class="gl-label">New Password (min 6 chars)</label>
+                    <input class="gl-input" type="password" @bind="_newPassword" placeholder="Enter new password" />
+                </div>
+
+                <div class="gl-field">
+                    <label class="gl-label">New Quick PIN (4–6 digits)</label>
+                    <input class="gl-input" type="password" inputmode="numeric" maxlength="6" @bind="_newPin" placeholder="e.g. 1234" />
+                </div>
+
+                <button class="gl-submit-btn" @onclick="HandleResetAsync" disabled="@_isBusy">
+                    @(_isBusy ? "Updating..." : "Save New Credentials")
+                </button>
+
+                <div class="gl-divider"></div>
+                <div class="gl-card-footer">
+                    <button class="gl-link-btn" @onclick="() => SwitchMode(AuthMode.Password)">
+                        ← Back to Sign In
+                    </button>
+                    <span class="gl-muted-note">100% offline reset</span>
+                </div>
+            }
+            else
+            {
+                <h1 class="gl-card-title">Unlock Educator Workspace</h1>
+                <p class="gl-card-desc">
+                    Sign in to access class analytics, student records, and semester transcripts stored on this workstation.
+                </p>
+
+                <div class="gl-profile-box">
+                    <div class="gl-avatar">AT</div>
+                    <div>
+                        <div class="gl-profile-name">Educator Account</div>
+                        <div class="gl-profile-role">Dept. of Computing · Local Workstation</div>
+                    </div>
+                </div>
+
+                <!-- Segmented Switch: Password | Quick PIN -->
+                <div class="gl-segmented" role="tablist">
+                    <button type="button"
+                            class="gl-seg-btn @(_mode == AuthMode.Password ? "active" : "")"
+                            @onclick="() => SwitchMode(AuthMode.Password)">
+                        Password
+                    </button>
+                    <button type="button"
+                            class="gl-seg-btn @(_mode == AuthMode.Pin ? "active" : "")"
+                            @onclick="() => SwitchMode(AuthMode.Pin)">
+                        Quick PIN
+                    </button>
+                </div>
+
+                @if (!string.IsNullOrEmpty(_statusMessage))
+                {
+                    <div class="gl-alert @(_isError ? "gl-alert-error" : "gl-alert-success")">
+                        @_statusMessage
+                    </div>
+                }
+
+                @if (_mode == AuthMode.Password)
+                {
+                    <div class="gl-field">
+                        <label class="gl-label" for="username">Educator Username</label>
+                        <input id="username" class="gl-input" @bind="_username" placeholder="admin_teacher" />
+                    </div>
+
+                    <div class="gl-field">
+                        <label class="gl-label" for="password">Workspace Password</label>
+                        <div class="gl-input-wrap">
+                            <input id="password"
+                                   class="gl-input has-toggle"
+                                   type="@(_showSecret ? "text" : "password")"
+                                   @bind="_password"
+                                   placeholder="Enter workspace password" />
+                            <button type="button"
+                                    class="gl-eye-btn"
+                                    aria-label="Toggle password visibility"
+                                    @onclick="() => _showSecret = !_showSecret">
+                                @if (_showSecret)
+                                {
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94" />
+                                        <path d="M1 1l22 22" />
+                                    </svg>
+                                }
+                                else
+                                {
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                }
+                            </button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="gl-field">
+                        <label class="gl-label" for="pin">Quick PIN (4–6 digits)</label>
+                        <div class="gl-input-wrap">
+                            <input id="pin"
+                                   class="gl-input has-toggle"
+                                   type="@(_showSecret ? "text" : "password")"
+                                   inputmode="numeric"
+                                   maxlength="6"
+                                   @bind="_pin"
+                                   placeholder="Enter 4–6 digit PIN" />
+                            <button type="button"
+                                    class="gl-eye-btn"
+                                    aria-label="Toggle PIN visibility"
+                                    @onclick="() => _showSecret = !_showSecret">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <button class="gl-submit-btn" @onclick="HandleUnlockAsync" disabled="@_isBusy">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    @(_isBusy ? "Verifying..." : "Unlock Workspace")
+                </button>
+
+                <div class="gl-divider"></div>
+                <div class="gl-card-footer">
+                    <button type="button" class="gl-link-btn" @onclick="OpenRecoveryAsync">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="7.5" cy="15.5" r="5.5" />
+                            <path d="m21 2-9.6 9.6" />
+                            <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                        </svg>
+                        Offline Recovery Reset
+                    </button>
+                    <span class="gl-muted-note">Update PIN in Settings</span>
+                </div>
+            }
+        </section>
+    </main>
+
+    <!-- Bottom Footer -->
+    <footer class="gl-bottom-bar">
+        <span>All student records and grades are hashed and stored locally on this device.</span>
+        <span class="gl-bottom-right">SQLite Local · Offline Ready</span>
+    </footer>
+</div>
+
+@code {
+    private enum AuthMode { Password, Pin, Recovery }
+
+    private AuthMode _mode = AuthMode.Password;
+    private string _username = "admin_teacher";
+    private string _password = string.Empty;
+    private string _pin = string.Empty;
+
+    private string _recoveryQuestion = "First school taught at?";
+    private string _recoveryAnswer = string.Empty;
+    private string _newPassword = string.Empty;
+    private string _newPin = string.Empty;
+
+    private bool _showSecret;
+    private bool _isBusy;
+    private bool _isError;
+    private string _statusMessage = string.Empty;
+
+    private void SwitchMode(AuthMode mode)
+    {
+        _mode = mode;
+        _statusMessage = string.Empty;
+        _isError = false;
+        _showSecret = false;
+    }
+
+    private async Task OpenRecoveryAsync()
+    {
+        _recoveryQuestion = await AuthService.GetRecoveryQuestionAsync();
+        SwitchMode(AuthMode.Recovery);
+    }
+
+    private async Task HandleUnlockAsync()
+    {
+        _isBusy = true;
+        _statusMessage = string.Empty;
+        try
+        {
+            var (ok, message) = _mode == AuthMode.Password
+                ? await AuthService.LoginWithPasswordAsync(_username, _password)
+                : await AuthService.LoginWithPinAsync(_pin);
+
+            if (ok)
+            {
+                Nav.NavigateTo("/", forceLoad: false);
+            }
+            else
+            {
+                _isError = true;
+                _statusMessage = message;
+            }
+        }
+        catch (Exception ex)
+        {
+            _isError = true;
+            _statusMessage = $"Unable to verify credentials: {ex.Message}";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task HandleResetAsync()
+    {
+        _isBusy = true;
+        _statusMessage = string.Empty;
+        try
+        {
+            var (ok, message) = await AuthService.ResetCredentialsAsync(
+                _recoveryAnswer, _newPassword, _newPin);
+
+            _isError = !ok;
+            _statusMessage = message;
+
+            if (ok)
+            {
+                _recoveryAnswer = _newPassword = _newPin = string.Empty;
+                _mode = AuthMode.Password;
+            }
+        }
+        catch (Exception ex)
+        {
+            _isError = true;
+            _statusMessage = $"Reset failed: {ex.Message}";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+}
