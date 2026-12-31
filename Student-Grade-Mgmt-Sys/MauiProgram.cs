@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
+using Student_Grade_Mgmt_Sys.Services;
 
 namespace Student_Grade_Mgmt_Sys;
 
@@ -12,6 +13,7 @@ public static class MauiProgram
             .ConfigureFonts(fonts => { fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular"); });
 
         builder.Services.AddMauiBlazorWebView();
+        builder.Services.AddSingleton<AuthService>();
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
