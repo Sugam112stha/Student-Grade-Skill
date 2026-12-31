@@ -1,0 +1,61 @@
+.gl-settings {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    color: #0f172a;
+    max-width: 1120px;
+}
+
+.gl-settings-header {
+    margin-bottom: 24px;
+}
+
+.gl-settings-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.gl-settings-subtitle {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #475569;
+}
+
+.gl-settings-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #d5dbe6;
+}
+
+.gl-tab-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 18px;
+    background: transparent;
+    color: #334155;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.gl-tab-btn:hover {
+    background: #eef1f6;
+    color: #0f172a;
+}
+
+.gl-tab-btn.active {
+    background: #0038b8;
+    color: #ffffff;
+}
+
+.gl-tab-btn.active:hover {
+    background: #002d96;
+    color: #ffffff;
+}

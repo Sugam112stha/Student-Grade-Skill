@@ -1,0 +1,59 @@
+@page "/settings"
+
+<div class="gl-settings">
+    <header class="gl-settings-header">
+        <h1 class="gl-settings-title">@ActiveTitle</h1>
+        <p class="gl-settings-subtitle">@ActiveSubtitle</p>
+    </header>
+
+    <nav class="gl-settings-tabs" role="tablist" aria-label="Settings sections">
+        <button type="button"
+                role="tab"
+                aria-selected="@(_activeTab == SettingsTab.Themes)"
+                class="gl-tab-btn @(_activeTab == SettingsTab.Themes ? "active" : "")"
+                @onclick="() => _activeTab = SettingsTab.Themes">
+            Themes &amp; Appearance
+        </button>
+
+        <button type="button"
+                role="tab"
+                aria-selected="@(_activeTab == SettingsTab.Grading)"
+                class="gl-tab-btn @(_activeTab == SettingsTab.Grading ? "active" : "")"
+                @onclick="() => _activeTab = SettingsTab.Grading">
+            Grading Scheme
+        </button>
+
+        <button type="button"
+                role="tab"
+                aria-selected="@(_activeTab == SettingsTab.Security)"
+                class="gl-tab-btn @(_activeTab == SettingsTab.Security ? "active" : "")"
+                @onclick="() => _activeTab = SettingsTab.Security">
+            Security &amp; SQLite Backup
+        </button>
+    </nav>
+</div>
+
+@code {
+    private enum SettingsTab
+    {
+        Themes,
+        Grading,
+        Security
+    }
+
+    private SettingsTab _activeTab = SettingsTab.Themes;
+
+    private string ActiveTitle => _activeTab switch
+    {
+        SettingsTab.Grading => "Settings — Grading Scheme",
+        SettingsTab.Security => "Settings — Security & SQLite Backup",
+        _ => "Settings — Appearance & Themes"
+    };
+
+    private string ActiveSubtitle => _activeTab switch
+    {
+        SettingsTab.Grading => "Configure letter grade thresholds, GPA mapping, and pass criteria",
+        SettingsTab.Security => "Manage educator credentials, quick PIN, and offline SQLite backups",
+        _ => "Switch between Light, Dark, and Custom themes and adjust workspace density"
+    };
+}
