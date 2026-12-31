@@ -96,32 +96,6 @@
                     </button>
                 </div>
             </section>
-
-            <!-- Table & Pagination Defaults Card -->
-            <section class="gl-card">
-                <h2 class="gl-card-title">Table &amp; Pagination Defaults</h2>
-
-                <div class="gl-form-grid">
-                    <div class="gl-field">
-                        <label class="gl-label" for="rowsPerPage">Rows per Page (All 4 Core Tables)</label>
-                        <select id="rowsPerPage" class="gl-select" @bind="_rowsPerPage">
-                            <option value="10">10 rows per page</option>
-                            <option value="25">25 rows per page</option>
-                            <option value="50">50 rows per page</option>
-                            <option value="100">100 rows per page</option>
-                        </select>
-                    </div>
-
-                    <div class="gl-field">
-                        <label class="gl-label" for="rowDensity">Row Density</label>
-                        <select id="rowDensity" class="gl-select" @bind="_rowDensity">
-                            <option value="Compact">Compact</option>
-                            <option value="Balanced">Balanced (Default)</option>
-                            <option value="Comfortable">Comfortable</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
         </div>
     }
 </div>
@@ -153,7 +127,7 @@
     {
         SettingsTab.Grading => "Configure letter grade thresholds, GPA mapping, and pass criteria",
         SettingsTab.Security => "Manage educator credentials, quick PIN, and offline SQLite backups",
-        _ => "Switch between Light and Dark themes and adjust workspace density"
+        _ => "Switch between Light and Dark workspace themes"
     };
 
     protected override async Task OnInitializedAsync()
