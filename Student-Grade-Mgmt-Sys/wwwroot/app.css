@@ -94,3 +94,269 @@ h1:focus {
 .flex-column, .navbar-brand {
     padding-left: env(safe-area-inset-left, 0px);
 }
+
+
+/* Global Dark Theme Overrides */
+.gl-theme-dark,
+.gl-theme-dark .page,
+.gl-theme-dark .gl-auth-shell {
+    background: #0b0f17 !important;
+    color: #e5e7eb !important;
+}
+
+/* Sidebar */
+.gl-theme-dark .sidebar,
+.gl-theme-dark .gl-sidebar,
+.gl-theme-dark .gl-sb-footer {
+    background: #111622 !important;
+    border-color: #232b3e !important;
+    color: #e5e7eb !important;
+}
+
+.gl-theme-dark .gl-sb-brand-name,
+.gl-theme-dark .gl-sb-user-name {
+    color: #f8fafc !important;
+}
+
+.gl-theme-dark .gl-sb-brand-sub,
+.gl-theme-dark .gl-sb-section-label,
+.gl-theme-dark .gl-sb-user-dept {
+    color: #94a3b8 !important;
+}
+
+.gl-theme-dark .gl-sb-link {
+    color: #cbd5e1 !important;
+}
+
+.gl-theme-dark .gl-sb-link .gl-sb-icon {
+    color: #94a3b8 !important;
+}
+
+.gl-theme-dark .gl-sb-link:hover {
+    background: #1b2334 !important;
+    color: #ffffff !important;
+}
+
+.gl-theme-dark .gl-sb-link:hover .gl-sb-icon {
+    color: #ffffff !important;
+}
+
+.gl-theme-dark .gl-sb-link.active,
+.gl-theme-dark .gl-sb-link.active:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+}
+
+.gl-theme-dark .gl-sb-link.active .gl-sb-icon {
+    color: #ffffff !important;
+}
+
+.gl-theme-dark .gl-sb-action-btn {
+    background: #182031 !important;
+    border-color: #2a3449 !important;
+    color: #e2e8f0 !important;
+}
+
+.gl-theme-dark .gl-sb-action-btn:hover {
+    background: #222c42 !important;
+}
+
+.gl-theme-dark .gl-sb-toggler {
+    border-color: #2a3449 !important;
+    background-color: #182031 !important;
+}
+
+/* Shared text & surfaces across Dashboard, Settings, and Login */
+.gl-theme-dark .gl-dash,
+.gl-theme-dark .gl-settings {
+    color: #e5e7eb !important;
+}
+
+.gl-theme-dark .gl-dash-title,
+.gl-theme-dark .gl-settings-title,
+.gl-theme-dark .gl-card-title,
+.gl-theme-dark .gl-kpi-value,
+.gl-theme-dark .gl-subject-name,
+.gl-theme-dark .gl-bar-label,
+.gl-theme-dark .gl-legend,
+.gl-theme-dark .gl-td-name,
+.gl-theme-dark .gl-td-mono,
+.gl-theme-dark .gl-theme-name,
+.gl-theme-dark .gl-brand-name,
+.gl-theme-dark .gl-profile-name {
+    color: #f8fafc !important;
+}
+
+.gl-theme-dark .gl-dash-subtitle,
+.gl-theme-dark .gl-settings-subtitle,
+.gl-theme-dark .gl-card-sub,
+.gl-theme-dark .gl-kpi-label,
+.gl-theme-dark .gl-kpi-foot,
+.gl-theme-dark .gl-card-meta-mono,
+.gl-theme-dark .gl-split-meta,
+.gl-theme-dark .gl-bar-count,
+.gl-theme-dark .gl-subject-val,
+.gl-theme-dark .gl-td-id,
+.gl-theme-dark .gl-td-subject,
+.gl-theme-dark .gl-label,
+.gl-theme-dark .gl-brand-sub,
+.gl-theme-dark .gl-profile-role,
+.gl-theme-dark .gl-version,
+.gl-theme-dark .gl-muted-note,
+.gl-theme-dark .gl-bottom-bar,
+.gl-theme-dark .gl-bottom-right {
+    color: #94a3b8 !important;
+}
+
+.gl-theme-dark .gl-card,
+.gl-theme-dark .gl-auth-card,
+.gl-theme-dark .gl-db-pill {
+    background: #131823 !important;
+    border-color: #252e42 !important;
+    color: #e5e7eb !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25) !important;
+}
+
+.gl-theme-dark .gl-profile-box,
+.gl-theme-dark .gl-segmented {
+    background: #1a2130 !important;
+    border-color: #252e42 !important;
+}
+
+.gl-theme-dark .gl-seg-btn {
+    color: #94a3b8 !important;
+}
+
+.gl-theme-dark .gl-seg-btn.active {
+    background: #252e42 !important;
+    color: #f8fafc !important;
+}
+
+/* Inputs & Selects */
+.gl-theme-dark .gl-select,
+.gl-theme-dark .gl-input {
+    background-color: #182031 !important;
+    border-color: #2e3952 !important;
+    color: #f8fafc !important;
+}
+
+.gl-theme-dark .gl-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+}
+
+.gl-theme-dark .gl-input:focus,
+.gl-theme-dark .gl-select:focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22) !important;
+}
+
+/* Primary Buttons */
+.gl-theme-dark .gl-save-btn,
+.gl-theme-dark .gl-export-btn,
+.gl-theme-dark .gl-submit-btn,
+.gl-theme-dark .gl-tab-btn.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+}
+
+.gl-theme-dark .gl-save-btn:hover:not(:disabled),
+.gl-theme-dark .gl-export-btn:hover,
+.gl-theme-dark .gl-submit-btn:hover,
+.gl-theme-dark .gl-tab-btn.active:hover {
+    background: #1d4ed8 !important;
+}
+
+/* Settings Tabs & Theme Cards */
+.gl-theme-dark .gl-settings-tabs,
+.gl-theme-dark .gl-divider {
+    border-color: #252e42 !important;
+    background-color: transparent !important;
+}
+
+.gl-theme-dark .gl-divider {
+    background-color: #252e42 !important;
+}
+
+.gl-theme-dark .gl-tab-btn {
+    color: #cbd5e1 !important;
+}
+
+.gl-theme-dark .gl-tab-btn:hover {
+    background: #1b2334 !important;
+    color: #ffffff !important;
+}
+
+.gl-theme-dark .gl-theme-card {
+    background: #161c2a !important;
+    border-color: #2a3449 !important;
+}
+
+.gl-theme-dark .gl-theme-card:hover {
+    border-color: #475569 !important;
+}
+
+.gl-theme-dark .gl-theme-card.active {
+    border-color: #3b82f6 !important;
+    background: #1a2234 !important;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+}
+
+/* Dashboard Charts & Tables */
+.gl-theme-dark .gl-progress-track {
+    background: #232c40 !important;
+}
+
+.gl-theme-dark .gl-split-bar {
+    background: #4c2328 !important;
+}
+
+.gl-theme-dark .gl-table thead th {
+    background: #1a2130 !important;
+    color: #cbd5e1 !important;
+    border-bottom-color: #283247 !important;
+}
+
+.gl-theme-dark .gl-table tbody td {
+    border-bottom-color: #20283a !important;
+}
+
+.gl-theme-dark .gl-trend-svg line {
+    stroke: #263044 !important;
+}
+
+.gl-theme-dark .gl-trend-svg text {
+    fill: #cbd5e1 !important;
+}
+
+.gl-theme-dark .gl-pill-mint,
+.gl-theme-dark .gl-badge-active,
+.gl-theme-dark .gl-badge-auth,
+.gl-theme-dark .gl-status-ok {
+    background: rgba(16, 185, 129, 0.16) !important;
+    color: #6ee7b7 !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+.gl-theme-dark .gl-pill-rose,
+.gl-theme-dark .gl-status-error {
+    background: rgba(239, 68, 68, 0.16) !important;
+    color: #fca5a5 !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+}
+
+.gl-theme-dark .gl-pill-amber {
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fcd34d !important;
+}
+
+.gl-theme-dark .gl-notice {
+    background: rgba(37, 99, 235, 0.15) !important;
+    border-color: rgba(59, 130, 246, 0.35) !important;
+    color: #bfdbfe !important;
+}
+
+.gl-theme-dark .gl-notice-close {
+    color: #bfdbfe !important;
+}

@@ -9,6 +9,9 @@ public class PreferenceService
     private readonly SemaphoreSlim _initLock = new(1, 1);
     private SQLiteAsyncConnection? _db;
 
+    public string CurrentTheme { get; private set; } = "Light";
+    public event Action? OnThemeChanged;
+
     private async Task<SQLiteAsyncConnection> GetDatabaseAsync()
     {
         if (_db is not null)
@@ -52,14 +55,18 @@ public class PreferenceService
     public async Task<AppPreference> GetPreferencesAsync()
     {
         var db = await GetDatabaseAsync();
-        return await db.Table<AppPreference>().FirstOrDefaultAsync()
-               ?? new AppPreference();
+        var prefs = await db.Table<AppPreference>().FirstOrDefaultAsync()
+                    ?? new AppPreference();
+
+        prefs.Theme = NormalizeTheme(prefs.Theme);
+        ApplyTheme(prefs.Theme);
+        return prefs;
     }
 
     public async Task SavePreferencesAsync(AppPreference preferences)
     {
         var db = await GetDatabaseAsync();
-        preferences.Theme = "Light";
+        preferences.Theme = NormalizeTheme(preferences.Theme);
         preferences.UpdatedAt = DateTime.UtcNow;
 
         var existing = await db.Table<AppPreference>().FirstOrDefaultAsync();
@@ -72,5 +79,20 @@ public class PreferenceService
             preferences.Id = existing.Id;
             await db.UpdateAsync(preferences);
         }
+
+        ApplyTheme(preferences.Theme);
     }
+
+    public void ApplyTheme(string theme)
+    {
+        var normalized = NormalizeTheme(theme);
+        if (CurrentTheme != normalized)
+        {
+            CurrentTheme = normalized;
+            OnThemeChanged?.Invoke();
+        }
+    }
+
+    private static string NormalizeTheme(string? theme) =>
+        string.Equals(theme, "Dark", StringComparison.OrdinalIgnoreCase) ? "Dark" : "Light";
 }
