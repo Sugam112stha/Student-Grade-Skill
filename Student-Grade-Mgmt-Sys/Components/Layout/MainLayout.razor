@@ -1,4 +1,6 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject Student_Grade_Mgmt_Sys.Services.AuthService AuthService
+@inject NavigationManager Nav
 
 <div class="page">
     <div class="sidebar">
@@ -8,6 +10,9 @@
     <main>
         <div class="top-row px-4">
             <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            <button type="button" class="btn btn-outline-danger btn-sm ms-3" @onclick="HandleLogout">
+                Logout
+            </button>
         </div>
 
         <article class="content px-4">
@@ -15,3 +20,11 @@
         </article>
     </main>
 </div>
+
+@code {
+    private void HandleLogout()
+    {
+        AuthService.Logout();
+        Nav.NavigateTo("/login", replace: true);
+    }
+}
