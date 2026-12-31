@@ -146,32 +146,37 @@
     color: #0f172a;
 }
 
-/* Theme card (default white only) */
+/* Theme cards */
 .gl-theme-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 320px));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
 }
 
 .gl-theme-card {
+    width: 100%;
+    text-align: left;
     border: 1.5px solid #d5dbe6;
     border-radius: 12px;
     padding: 14px;
     background: #f8f9fc;
-    cursor: default;
+    cursor: pointer;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.gl-theme-card:hover {
+    border-color: #94a3b8;
 }
 
 .gl-theme-card.active {
     border-color: #0038b8;
     background: #ffffff;
-    box-shadow: 0 0 0 2px rgba(0, 56, 184, 0.08);
+    box-shadow: 0 0 0 2px rgba(0, 56, 184, 0.1);
 }
 
 .gl-theme-preview {
     height: 82px;
     border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -179,18 +184,42 @@
     margin-bottom: 14px;
 }
 
+.gl-preview-light {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+}
+
+.gl-preview-dark {
+    border: 1px solid #1e293b;
+    background: #0d111a;
+}
+
 .gl-preview-accent {
     width: 68px;
     height: 11px;
     border-radius: 999px;
+}
+
+.gl-accent-light {
     background: #0038b8;
+}
+
+.gl-accent-dark {
+    background: #b9c6ff;
 }
 
 .gl-preview-line {
     width: 62%;
     height: 9px;
     border-radius: 999px;
+}
+
+.gl-line-light {
     background: #e2e8f0;
+}
+
+.gl-line-dark {
+    background: #273043;
 }
 
 .gl-theme-footer {
@@ -213,6 +242,7 @@
     color: #065f46;
     font-size: 11.5px;
     font-weight: 600;
+    flex-shrink: 0;
 }
 
 /* Table & Pagination form */
@@ -254,6 +284,7 @@
 }
 
 @media (max-width: 720px) {
+    .gl-theme-grid,
     .gl-form-grid {
         grid-template-columns: 1fr;
     }
