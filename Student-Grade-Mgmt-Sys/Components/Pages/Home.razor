@@ -1,5 +1,553 @@
-﻿@page "/"
+@page "/"
+@using System.Globalization
 
-<h1>Hello, world!</h1>
+@{
+    var data = CurrentSnapshot;
+    var maxGradeCount = Math.Max(1, data.GradeDistribution.Max(g => g.Count));
+}
 
-Welcome to your new app.
+<div class="gl-dash">
+    <!-- Page Header -->
+    <header class="gl-dash-header">
+        <div>
+            <h1 class="gl-dash-title">Analytics Dashboard</h1>
+            <p class="gl-dash-subtitle">
+                Real-time cohort performance, grade distribution, and academic support tracking
+            </p>
+        </div>
+
+        <div class="gl-dash-controls">
+            <select class="gl-select" aria-label="Select academic term" @bind="_selectedTerm">
+                @foreach (var term in _terms)
+                {
+                    <option value="@term">@term</option>
+                }
+            </select>
+
+            <select class="gl-select" aria-label="Select programme" @bind="_selectedProgramme">
+                @foreach (var prog in _programmes)
+                {
+                    <option value="@prog">@prog</option>
+                }
+            </select>
+
+            <button type="button" class="gl-export-btn" @onclick="HandleExportClick">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6" />
+                    <path d="M8 13h8" />
+                    <path d="M8 17h5" />
+                </svg>
+                <span>Export Cohort PDF</span>
+            </button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_exportNotice))
+        {
+            <div class="gl-notice" role="status">
+                <span>@_exportNotice</span>
+                <button type="button" class="gl-notice-close" aria-label="Dismiss notice" @onclick="() => _exportNotice = string.Empty">×</button>
+            </div>
+        }
+    </header>
+
+    <!-- 2x2 KPI Cards -->
+    <section class="gl-kpi-grid" aria-label="Key performance metrics">
+        <!-- Class Average -->
+        <article class="gl-card gl-kpi-card">
+            <div class="gl-kpi-top">
+                <span class="gl-kpi-label">Class Average</span>
+                <span class="gl-kpi-icon gl-icon-blue" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                        <polyline points="16 7 22 7 22 13" />
+                    </svg>
+                </span>
+            </div>
+            <div class="gl-kpi-mid">
+                <span class="gl-kpi-value">@FormatPct(data.ClassAverage)%</span>
+                <span class="gl-pill @(data.AverageDelta >= 0 ? "gl-pill-mint" : "gl-pill-rose")">
+                    @(data.AverageDelta >= 0 ? "+" : "")@FormatPct(data.AverageDelta)%
+                </span>
+            </div>
+            <div class="gl-kpi-foot">
+                Across @data.StudentCount students · Mean GPA @data.MeanGpa.ToString("0.00", CultureInfo.InvariantCulture)
+            </div>
+        </article>
+
+        <!-- Highest Mark -->
+        <article class="gl-card gl-kpi-card">
+            <div class="gl-kpi-top">
+                <span class="gl-kpi-label">Highest Mark</span>
+                <span class="gl-kpi-icon gl-icon-teal" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                        <path d="M4 22h16" />
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                    </svg>
+                </span>
+            </div>
+            <div class="gl-kpi-mid">
+                <span class="gl-kpi-value">@FormatPct(data.HighestMark)%</span>
+                <span class="gl-pill gl-pill-mint">Grade @data.HighestGrade</span>
+            </div>
+            <div class="gl-kpi-foot">@data.HighestDetail</div>
+        </article>
+
+        <!-- Lowest Mark -->
+        <article class="gl-card gl-kpi-card">
+            <div class="gl-kpi-top">
+                <span class="gl-kpi-label">Lowest Mark</span>
+                <span class="gl-kpi-icon gl-icon-red" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 17 13.5 8.5 8.5 13.5 2 7" />
+                        <polyline points="16 17 22 17 22 11" />
+                    </svg>
+                </span>
+            </div>
+            <div class="gl-kpi-mid">
+                <span class="gl-kpi-value">@FormatPct(data.LowestMark)%</span>
+                <span class="gl-pill gl-pill-rose">Grade @data.LowestGrade</span>
+            </div>
+            <div class="gl-kpi-foot">@data.LowestDetail</div>
+        </article>
+
+        <!-- Pass / Fail Split -->
+        <article class="gl-card gl-kpi-card">
+            <div class="gl-kpi-top">
+                <span class="gl-kpi-label">Pass / Fail Split</span>
+                <span class="gl-kpi-icon gl-icon-teal" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <line x1="12" y1="3" x2="12" y2="21" />
+                        <line x1="12" y1="12" x2="21" y2="12" />
+                    </svg>
+                </span>
+            </div>
+            <div class="gl-kpi-mid">
+                <span class="gl-kpi-value">@FormatPct(data.PassRate)%</span>
+                <span class="gl-split-meta">@($"{data.PassCount}P / {data.FailCount}F")</span>
+            </div>
+            <div class="gl-split-bar" role="img" aria-label="@($"{FormatPct(data.PassRate)}% passed, {data.FailCount} failed")">
+                <div class="gl-split-pass" style="width: @(FormatPct(data.PassRate))%"></div>
+            </div>
+        </article>
+    </section>
+
+    <!-- Distribution + Subject Averages -->
+    <section class="gl-mid-grid">
+        <!-- Grade Distribution Bar Chart -->
+        <article class="gl-card">
+            <div class="gl-card-head">
+                <div>
+                    <h2 class="gl-card-title">Grade Distribution</h2>
+                    <p class="gl-card-sub">Cohort breakdown across configured grading scheme (Pass ≥ 50%)</p>
+                </div>
+                <div class="gl-card-meta-mono">n = @data.StudentCount<br />students</div>
+            </div>
+
+            <div class="gl-bar-chart" role="img" aria-label="Grade distribution bar chart">
+                @foreach (var bar in data.GradeDistribution)
+                {
+                    var heightPct = Math.Round((double)bar.Count / maxGradeCount * 100.0, 1);
+                    var sharePct = Math.Round((double)bar.Count / Math.Max(1, data.StudentCount) * 100.0, 1);
+                    <div class="gl-bar-col" title="@($"{bar.Label}: {bar.Count} students ({FormatPct(sharePct)}%)")">
+                        <span class="gl-bar-count">@bar.Count</span>
+                        <div class="gl-bar-track">
+                            <div class="gl-bar-fill" style="height: @(FormatPct(heightPct))%; background: @bar.Color;"></div>
+                        </div>
+                        <span class="gl-bar-label">@bar.Label</span>
+                    </div>
+                }
+            </div>
+        </article>
+
+        <!-- Subject Averages -->
+        <article class="gl-card">
+            <div class="gl-card-head">
+                <div>
+                    <h2 class="gl-card-title">Subject Averages</h2>
+                    <p class="gl-card-sub">Weighted 4-component mean per module</p>
+                </div>
+                <span class="gl-pill gl-pill-mint gl-pill-wrap">100% Verified</span>
+            </div>
+
+            <div class="gl-subject-list">
+                @foreach (var subject in data.Subjects)
+                {
+                    <div class="gl-subject-row">
+                        <div class="gl-subject-head">
+                            <span class="gl-subject-name">@subject.Name</span>
+                            <span class="gl-subject-val">@FormatPct(subject.Average)%</span>
+                        </div>
+                        <div class="gl-progress-track">
+                            <div class="gl-progress-fill" style="width: @(FormatPct(subject.Average))%; background: @subject.Color;"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </article>
+    </section>
+
+    <!-- Multi-Semester Performance Trend (Inline SVG Flowchart/Line Chart) -->
+    <section class="gl-card gl-trend-card">
+        <div class="gl-card-head gl-trend-head">
+            <div>
+                <h2 class="gl-card-title">Multi-Semester Performance Trend</h2>
+                <p class="gl-card-sub">Cohort mean percentage and pass rate across the last four academic terms</p>
+            </div>
+            <div class="gl-legend">
+                <span class="gl-legend-item">
+                    <span class="gl-legend-dot" style="background: #0038b8;"></span>
+                    Class Average
+                </span>
+                <span class="gl-legend-item">
+                    <span class="gl-legend-dot" style="background: #006d5b;"></span>
+                    Pass Rate
+                </span>
+            </div>
+        </div>
+
+        <div class="gl-trend-wrap">
+            @{
+                var trend = data.Trend;
+                const double svgW = 860;
+                const double svgH = 190;
+                const double padL = 70;
+                const double padR = 70;
+                const double padT = 22;
+                const double padB = 42;
+                var plotW = svgW - padL - padR;
+                var plotH = svgH - padT - padB;
+                var minY = 55.0;
+                var maxY = 98.0;
+
+                double GetX(int idx) => padL + (trend.Count <= 1 ? plotW / 2 : plotW * idx / (trend.Count - 1));
+                double GetY(double val) => padT + plotH * (1.0 - Math.Clamp((val - minY) / (maxY - minY), 0, 1));
+
+                var avgPoints = string.Join(" ", trend.Select((t, i) => $"{FormatNum(GetX(i))},{FormatNum(GetY(t.ClassAverage))}"));
+                var passPoints = string.Join(" ", trend.Select((t, i) => $"{FormatNum(GetX(i))},{FormatNum(GetY(t.PassRate))}"));
+                var gridValues = new[] { 60.0, 70.0, 80.0, 90.0 };
+            }
+
+            <svg viewBox="0 0 @svgW @svgH" class="gl-trend-svg" role="img" aria-label="Multi-semester class average and pass rate trend chart">
+                @foreach (var gv in gridValues)
+                {
+                    var gy = FormatNum(GetY(gv));
+                    <line x1="20" y1="@gy" x2="@(svgW - 20)" y2="@gy" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 4" />
+                }
+
+                <!-- Pass Rate series -->
+                <polyline fill="none" stroke="#006d5b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="@passPoints" />
+                <!-- Class Average series -->
+                <polyline fill="none" stroke="#0038b8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="@avgPoints" />
+
+                @for (var i = 0; i < trend.Count; i++)
+                {
+                    var pt = trend[i];
+                    var cx = FormatNum(GetX(i));
+                    var passY = FormatNum(GetY(pt.PassRate));
+                    var avgY = FormatNum(GetY(pt.ClassAverage));
+                    var isCurrent = _selectedTerm.StartsWith(pt.Term, StringComparison.OrdinalIgnoreCase);
+                    var labelText = System.Net.WebUtility.HtmlEncode($"{pt.Term} ({FormatPct(pt.ClassAverage)}%)");
+                    var fontWeight = isCurrent ? "700" : "400";
+                    var textColor = isCurrent ? "#0f172a" : "#475569";
+
+                    <circle cx="@cx" cy="@passY" r="@(isCurrent ? "5.2" : "4.2")" fill="#006d5b" stroke="#ffffff" stroke-width="1.5">
+                        <title>@($"{pt.Term}: Pass Rate {FormatPct(pt.PassRate)}%")</title>
+                    </circle>
+                    <circle cx="@cx" cy="@avgY" r="@(isCurrent ? "5.2" : "4.2")" fill="#0038b8" stroke="#ffffff" stroke-width="1.5">
+                        <title>@($"{pt.Term}: Class Average {FormatPct(pt.ClassAverage)}%")</title>
+                    </circle>
+                    @((MarkupString)$"<text x=\"{cx}\" y=\"{svgH - 12}\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"{fontWeight}\" fill=\"{textColor}\" font-family=\"-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif\">{labelText}</text>")
+                }
+            </svg>
+        </div>
+    </section>
+
+    <!-- Bottom Tables Row -->
+    <section class="gl-bottom-grid">
+        <!-- Top Performers -->
+        <article class="gl-card">
+            <div class="gl-card-head">
+                <div>
+                    <h2 class="gl-card-title">Top Performers</h2>
+                    <p class="gl-card-sub">Highest cumulative averages in @ShortTermLabel</p>
+                </div>
+                <span class="gl-pill gl-pill-mint">Dean's List</span>
+            </div>
+
+            <div class="gl-table-wrap">
+                <table class="gl-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Avg</th>
+                            <th>CGPA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in data.TopPerformers)
+                        {
+                            <tr>
+                                <td class="gl-td-id">@student.Id</td>
+                                <td class="gl-td-name">@student.Name</td>
+                                <td class="gl-td-mono">@FormatPct(student.Average)%</td>
+                                <td class="gl-td-cgpa">@student.Cgpa.ToString("0.00", CultureInfo.InvariantCulture)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <!-- Academic Support Roster -->
+        <article class="gl-card">
+            <div class="gl-card-head">
+                <div>
+                    <h2 class="gl-card-title">Academic Support Roster</h2>
+                    <p class="gl-card-sub">Students averaging below 50.0% pass threshold</p>
+                </div>
+                <span class="gl-pill gl-pill-amber">@data.FailCount At Risk</span>
+            </div>
+
+            <div class="gl-table-wrap">
+                <table class="gl-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Subject</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in data.AtRiskStudents)
+                        {
+                            <tr>
+                                <td class="gl-td-id">@student.Id</td>
+                                <td class="gl-td-name">@student.Name</td>
+                                <td class="gl-td-subject">@student.Subject</td>
+                                <td class="gl-td-risk">@FormatPct(student.Score)%</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+</div>
+
+@code {
+    private readonly string[] _terms =
+    [
+        "Fall 2026 (Current)",
+        "Spring 2026",
+        "Fall 2025",
+        "Spring 2025"
+    ];
+
+    private readonly string[] _programmes =
+    [
+        "B.Sc. Computer Science",
+        "B.Sc. Software Engineering",
+        "B.Sc. Data Science"
+    ];
+
+    private string _selectedTerm = "Fall 2026 (Current)";
+    private string _selectedProgramme = "B.Sc. Computer Science";
+    private string _exportNotice = string.Empty;
+
+    private string ShortTermLabel => _selectedTerm.Replace(" (Current)", "", StringComparison.Ordinal);
+
+    private void HandleExportClick()
+    {
+        var snap = CurrentSnapshot;
+        _exportNotice = $"Cohort summary prepared for {_selectedProgramme} · {ShortTermLabel} ({snap.StudentCount} students, {FormatPct(snap.ClassAverage)}% avg). PDF generation will connect in the PDF Reports module.";
+    }
+
+    private DashboardSnapshot CurrentSnapshot
+    {
+        get
+        {
+            // Sample offline cohort metrics keyed by term & programme so filters update live.
+            // Replace with SQLite queries once Student / Marks tables are populated.
+            var termOffset = _selectedTerm switch
+            {
+                "Spring 2026" => -2.1,
+                "Fall 2025" => -3.3,
+                "Spring 2025" => -4.6,
+                _ => 0.0
+            };
+
+            var progOffset = _selectedProgramme switch
+            {
+                "B.Sc. Software Engineering" => 1.2,
+                "B.Sc. Data Science" => -0.8,
+                _ => 0.0
+            };
+
+            var delta = termOffset + progOffset;
+            var studentCount = _selectedProgramme switch
+            {
+                "B.Sc. Software Engineering" => 118,
+                "B.Sc. Data Science" => 96,
+                _ => 142
+            };
+
+            var classAvg = Math.Round(78.4 + delta, 1);
+            var passRate = Math.Round(Math.Clamp(88.7 + delta * 0.9, 72.0, 96.5), 1);
+            var passCount = (int)Math.Round(studentCount * passRate / 100.0);
+            var failCount = Math.Max(0, studentCount - passCount);
+            var meanGpa = Math.Round(Math.Clamp(3.24 + delta * 0.04, 2.40, 3.90), 2);
+
+            var avgDelta = _selectedTerm switch
+            {
+                "Spring 2026" => 1.2,
+                "Fall 2025" => 1.3,
+                "Spring 2025" => -0.4,
+                _ => 2.1
+            };
+
+            var scale = studentCount / 142.0;
+            var dist = new List<GradeBar>
+            {
+                new("A+", Math.Max(2, (int)Math.Round(18 * scale + delta)), "#0038b8"),
+                new("A", Math.Max(5, (int)Math.Round(34 * scale + delta)), "#0038b8"),
+                new("B+", Math.Max(5, (int)Math.Round(31 * scale)), "#006d5b"),
+                new("B", Math.Max(5, (int)Math.Round(25 * scale)), "#006d5b"),
+                new("C", Math.Max(2, (int)Math.Round(12 * scale - delta * 0.5)), "#e8e9f2"),
+                new("D", Math.Max(1, (int)Math.Round(6 * scale - delta * 0.3)), "#9a3c00"),
+                new("F", failCount, "#c21f1f")
+            };
+
+            // Ensure grade counts sum cleanly to studentCount
+            var diff = studentCount - dist.Sum(b => b.Count);
+            if (diff != 0)
+            {
+                var target = dist[1]; // adjust 'A' bar
+                dist[1] = target with { Count = Math.Max(1, target.Count + diff) };
+            }
+
+            var subjects = _selectedProgramme switch
+            {
+                "B.Sc. Software Engineering" => new List<SubjectAvg>
+                {
+                    new("SE-301 Software Architecture", Math.Round(82.6 + termOffset, 1), "#0038b8"),
+                    new("SE-304 Testing & QA", Math.Round(80.4 + termOffset, 1), "#0038b8"),
+                    new("SE-308 Cloud Systems", Math.Round(76.2 + termOffset, 1), "#006d5b"),
+                    new("SE-312 Agile Engineering", Math.Round(81.0 + termOffset, 1), "#006d5b")
+                },
+                "B.Sc. Data Science" => new List<SubjectAvg>
+                {
+                    new("DS-301 Statistical Modeling", Math.Round(79.1 + termOffset, 1), "#0038b8"),
+                    new("DS-302 Machine Learning", Math.Round(77.4 + termOffset, 1), "#0038b8"),
+                    new("DS-305 Data Engineering", Math.Round(72.8 + termOffset, 1), "#006d5b"),
+                    new("DS-311 Data Visualization", Math.Round(81.3 + termOffset, 1), "#006d5b")
+                },
+                _ => new List<SubjectAvg>
+                {
+                    new("CS-301 Data Structures", Math.Round(81.4 + termOffset, 1), "#0038b8"),
+                    new("CS-302 Algorithms", Math.Round(79.8 + termOffset, 1), "#0038b8"),
+                    new("CS-304 Database Systems", Math.Round(73.2 + termOffset, 1), "#006d5b"),
+                    new("CS-310 Operating Systems", Math.Round(79.1 + termOffset, 1), "#006d5b")
+                }
+            };
+
+            var highestMark = Math.Round(Math.Clamp(98.5 + delta * 0.25, 92.0, 99.5), 1);
+            var lowestMark = Math.Round(Math.Clamp(41.0 + delta * 0.6, 32.0, 49.0), 1);
+
+            var trend = new List<TermPoint>
+            {
+                new("Spring 2025", Math.Round(73.8 + progOffset, 1), Math.Round(83.6 + progOffset * 0.9, 1)),
+                new("Fall 2025", Math.Round(75.1 + progOffset, 1), Math.Round(85.0 + progOffset * 0.9, 1)),
+                new("Spring 2026", Math.Round(76.3 + progOffset, 1), Math.Round(86.8 + progOffset * 0.9, 1)),
+                new("Fall 2026", Math.Round(78.4 + progOffset, 1), Math.Round(88.7 + progOffset * 0.9, 1))
+            };
+
+            var topPerformers = new List<TopStudent>
+            {
+                new("STU-2026-014", "Amara Okafor", Math.Round(Math.Clamp(96.2 + delta * 0.2, 91.0, 99.0), 1), 3.98),
+                new("STU-2026-042", "Kenji Takahashi", Math.Round(Math.Clamp(94.1 + delta * 0.2, 89.0, 98.0), 1), 3.91),
+                new("STU-2026-089", "Sofia Lindqvist", Math.Round(Math.Clamp(92.8 + delta * 0.2, 87.5, 96.5), 1), 3.86)
+            };
+
+            var atRisk = _selectedProgramme switch
+            {
+                "B.Sc. Software Engineering" => new List<AtRiskStudent>
+                {
+                    new("STU-2026-108", "Devon Brooks", "SE-308", Math.Round(Math.Clamp(42.2 + termOffset * 0.4, 34.0, 49.0), 1)),
+                    new("STU-2026-121", "Nadia Mansour", "SE-304", Math.Round(Math.Clamp(45.1 + termOffset * 0.4, 36.0, 49.2), 1)),
+                    new("STU-2026-079", "Lucas Morales", "SE-301", Math.Round(Math.Clamp(48.0 + termOffset * 0.4, 39.0, 49.5), 1))
+                },
+                "B.Sc. Data Science" => new List<AtRiskStudent>
+                {
+                    new("STU-2026-112", "Devon Brooks", "DS-305", Math.Round(Math.Clamp(40.4 + termOffset * 0.4, 33.0, 48.8), 1)),
+                    new("STU-2026-124", "Nadia Mansour", "DS-302", Math.Round(Math.Clamp(43.9 + termOffset * 0.4, 35.0, 49.1), 1)),
+                    new("STU-2026-083", "Lucas Morales", "DS-301", Math.Round(Math.Clamp(47.2 + termOffset * 0.4, 38.0, 49.5), 1))
+                },
+                _ => new List<AtRiskStudent>
+                {
+                    new("STU-2026-103", "Devon Brooks", "CS-304", lowestMark),
+                    new("STU-2026-119", "Nadia Mansour", "CS-302", Math.Round(Math.Clamp(44.5 + termOffset * 0.4, 36.0, 49.1), 1)),
+                    new("STU-2026-077", "Lucas Morales", "CS-310", Math.Round(Math.Clamp(47.8 + termOffset * 0.4, 38.5, 49.5), 1))
+                }
+            };
+
+            return new DashboardSnapshot(
+                ClassAverage: classAvg,
+                AverageDelta: avgDelta,
+                StudentCount: studentCount,
+                MeanGpa: meanGpa,
+                HighestMark: highestMark,
+                HighestGrade: "A+",
+                HighestDetail: $"Amara Okafor · {subjects[1].Name.Split(' ')[0]} {subjects[1].Name.Split(' ')[1]}",
+                LowestMark: lowestMark,
+                LowestGrade: "F",
+                LowestDetail: $"Devon Brooks · {atRisk[0].Subject} {subjects[2].Name.Split(' ')[1]}",
+                PassRate: passRate,
+                PassCount: passCount,
+                FailCount: failCount,
+                GradeDistribution: dist,
+                Subjects: subjects,
+                Trend: trend,
+                TopPerformers: topPerformers,
+                AtRiskStudents: atRisk
+            );
+        }
+    }
+
+    private static string FormatPct(double val) => val.ToString("0.0", CultureInfo.InvariantCulture);
+    private static string FormatNum(double val) => val.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private sealed record GradeBar(string Label, int Count, string Color);
+    private sealed record SubjectAvg(string Name, double Average, string Color);
+    private sealed record TermPoint(string Term, double ClassAverage, double PassRate);
+    private sealed record TopStudent(string Id, string Name, double Average, double Cgpa);
+    private sealed record AtRiskStudent(string Id, string Name, string Subject, double Score);
+
+    private sealed record DashboardSnapshot(
+        double ClassAverage,
+        double AverageDelta,
+        int StudentCount,
+        double MeanGpa,
+        double HighestMark,
+        string HighestGrade,
+        string HighestDetail,
+        double LowestMark,
+        string LowestGrade,
+        string LowestDetail,
+        double PassRate,
+        int PassCount,
+        int FailCount,
+        List<GradeBar> GradeDistribution,
+        List<SubjectAvg> Subjects,
+        List<TermPoint> Trend,
+        List<TopStudent> TopPerformers,
+        List<AtRiskStudent> AtRiskStudents
+    );
+}
