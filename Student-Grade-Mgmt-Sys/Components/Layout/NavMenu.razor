@@ -1,27 +1,155 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Student-Grade-Mgmt-Sys</a>
+@inject Student_Grade_Mgmt_Sys.Services.AuthService AuthService
+@inject NavigationManager Nav
+
+<aside class="gl-sidebar" aria-label="Primary navigation">
+    <!-- Brand Header -->
+    <div class="gl-sb-brand-row">
+        <a class="gl-sb-brand" href="">
+            <div class="gl-sb-logo" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10L12 5 2 10l10 5 10-5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+            </div>
+            <div class="gl-sb-brand-text">
+                <span class="gl-sb-brand-name">GradeLedger</span>
+                <span class="gl-sb-brand-sub">Offline SQLite</span>
+            </div>
+        </a>
+
+        <input id="gl-nav-toggle" type="checkbox" title="Navigation menu" class="gl-sb-toggler" />
     </div>
-</div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler"/>
+    <!-- Navigation Links -->
+    <div class="gl-sb-scroll">
+        <nav class="gl-sb-nav">
+            <div class="gl-sb-section">
+                <div class="gl-sb-section-label">Overview</div>
+                <NavLink class="gl-sb-link gl-sb-link-plain" href="" Match="NavLinkMatch.All">
+                    <span>Analytics Dashboard</span>
+                </NavLink>
+            </div>
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
+            <div class="gl-sb-section">
+                <div class="gl-sb-section-label">Coursework &amp; Records</div>
+                <NavLink class="gl-sb-link" href="students">
+                    <svg class="gl-sb-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span>Student Directory</span>
+                </NavLink>
+                <NavLink class="gl-sb-link" href="subjects">
+                    <svg class="gl-sb-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                    </svg>
+                    <span>Subjects &amp; Weighting</span>
+                </NavLink>
+                <NavLink class="gl-sb-link" href="marks">
+                    <svg class="gl-sb-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M11 6H4" />
+                        <path d="M11 12H4" />
+                        <path d="M11 18H4" />
+                        <path d="M15.5 17.5 21 12l-2-2-5.5 5.5L13 18l2.5-.5z" />
+                    </svg>
+                    <span>Marks Entry</span>
+                </NavLink>
+                <NavLink class="gl-sb-link" href="history">
+                    <svg class="gl-sb-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <path d="M14 2v6h6" />
+                        <path d="m9 15 2 2 4-4" />
+                    </svg>
+                    <span>Academic History</span>
+                </NavLink>
+            </div>
+
+            <div class="gl-sb-section">
+                <div class="gl-sb-section-label">Output &amp; System</div>
+                <NavLink class="gl-sb-link" href="reports">
+                    <svg class="gl-sb-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <path d="M14 2v6h6" />
+                        <path d="M8 13h8" />
+                        <path d="M8 17h5" />
+                    </svg>
+                    <span>PDF Reports</span>
+                </NavLink>
+                <NavLink class="gl-sb-link" href="settings">
+                    <svg class="gl-sb-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                    <span>Settings</span>
+                </NavLink>
+            </div>
+        </nav>
+
+        <!-- Bottom Profile & Session Actions -->
+        <div class="gl-sb-footer">
+            <div class="gl-sb-user">
+                <div class="gl-sb-avatar" aria-hidden="true">@UserInitials</div>
+                <div class="gl-sb-user-meta">
+                    <div class="gl-sb-user-name">@DisplayName</div>
+                    <div class="gl-sb-user-dept">CS Department</div>
+                </div>
+            </div>
+
+            <div class="gl-sb-actions">
+                <button type="button" class="gl-sb-action-btn" @onclick="HandleLogout">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>Lock</span>
+                </button>
+                <button type="button" class="gl-sb-action-btn" @onclick="HandleLogout">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Log Out</span>
+                </button>
+            </div>
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-    </nav>
-</div>
+    </div>
+</aside>
+
+@code {
+    private string DisplayName => string.IsNullOrWhiteSpace(AuthService.CurrentUsername) ||
+                                  string.Equals(AuthService.CurrentUsername, "admin_teacher", StringComparison.OrdinalIgnoreCase)
+        ? "Educator Account"
+        : AuthService.CurrentUsername;
+
+    private string UserInitials
+    {
+        get
+        {
+            var name = AuthService.CurrentUsername;
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return "AT";
+            }
+
+            var parts = name.Split([' ', '_', '.'], StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2)
+            {
+                return $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}";
+            }
+
+            return name.Length >= 2
+                ? name[..2].ToUpperInvariant()
+                : name.ToUpperInvariant();
+        }
+    }
+
+    private void HandleLogout()
+    {
+        AuthService.Logout();
+        Nav.NavigateTo("/login", replace: true);
+    }
+}
